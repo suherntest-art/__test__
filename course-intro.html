@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>終端機 AI 開發入門工作坊｜一日實作課程</title>
+  <meta name="description" content="從認識 Shell 指令、安全授權檔案讀寫到建立可重複執行的開發工作流，六小時帶你跨過終端機 AI 開發的第一道門檻。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #f3f5f8;
+      --bg-sheet: #ffffff;
+      --bg-terminal: #161e2e;
+      --bg-terminal-bar: #1e283c;
+      --ink-primary: #121926;
+      --ink-secondary: #475467;
+      --ink-muted: #667085;
+      --ink-inverse: #e6ecf5;
+      --ink-term-muted: #8b9bb4;
+      --accent: #1c4ed8;
+      --accent-hover: #173fb0;
+      --accent-soft: #e7eefc;
+      --term-cyan: #5eead4;
+      --term-amber: #fbbf24;
+      --term-blue: #93c5fd;
+      --border-hairline: #d5dce4;
+      --border-strong: #9aa5b5;
+
+      --font-sans: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --container-max: 1180px;
+      --gutter: clamp(1.25rem, 4vw, 3rem);
+      --space-section: clamp(4.5rem, 9vw, 7.5rem);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(100%, var(--container-max));
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Top Navigation */
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-height: 4.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      background-color: var(--ink-primary);
+      color: var(--bg-sheet);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      font-size: 0.925rem;
+      color: var(--ink-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-cta {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--ink-primary);
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .nav-cta:hover {
+      background-color: var(--ink-primary);
+      color: var(--bg-sheet);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-top: clamp(3rem, 7vw, 5.5rem);
+      padding-bottom: var(--space-section);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .hero-title {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2.25rem, 4.4vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .hero-lead {
+      margin: 0 0 2.25rem;
+      max-width: 34em;
+      font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+      line-height: 1.8;
+      color: var(--ink-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.65rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: var(--bg-sheet);
+      font-weight: 500;
+      font-size: 0.975rem;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.85rem 0.25rem;
+      border: none;
+      border-bottom: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--ink-primary);
+      font-weight: 500;
+      font-size: 0.975rem;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Key-value facts ledger */
+    .facts-ledger {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .fact-item dt {
+      font-size: 0.825rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .fact-item dd {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* Hero Focal Specimen: Interactive Terminal Workbench */
+    .specimen-wrap {
+      background-color: var(--bg-terminal);
+      border-radius: var(--radius-md);
+      border: 1px solid #26334d;
+      overflow: hidden;
+      color: var(--ink-inverse);
+    }
+
+    .specimen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background-color: var(--bg-terminal-bar);
+      border-bottom: 1px solid #29364f;
+    }
+
+    .specimen-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .specimen-tab {
+      padding: 0.32rem 0.7rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-term-muted);
+      font-size: 0.825rem;
+      font-weight: 500;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .specimen-tab:hover {
+      color: var(--ink-inverse);
+    }
+
+    .specimen-tab[aria-selected="true"] {
+      background-color: #293854;
+      color: #ffffff;
+      border-color: #3d5178;
+    }
+
+    .specimen-run {
+      padding: 0.32rem 0.75rem;
+      border: 1px solid #3c527a;
+      border-radius: var(--radius-sm);
+      background-color: #21304b;
+      color: var(--term-blue);
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .specimen-run:hover {
+      background-color: #293b5c;
+      border-color: #5572a6;
+    }
+
+    .specimen-body {
+      padding: 1.35rem 1.4rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.72;
+      min-height: 22.5rem;
+    }
+
+    .term-path {
+      color: var(--term-blue);
+      margin-bottom: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .term-cmd-line {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .term-prompt {
+      color: var(--term-cyan);
+      user-select: none;
+    }
+
+    .term-output {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
+      font-family: inherit;
+    }
+
+    .term-line {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .term-note {
+      color: var(--ink-term-muted);
+    }
+
+    .term-ok {
+      color: var(--term-cyan);
+    }
+
+    .term-warn {
+      color: var(--term-amber);
+    }
+
+    .term-diff-add {
+      color: #86efac;
+    }
+
+    .term-diff-del {
+      color: #fca5a5;
+    }
+
+    .specimen-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 1.4rem;
+      border-top: 1px solid #243047;
+      background-color: #131a29;
+      font-size: 0.82rem;
+      color: var(--ink-term-muted);
+    }
+
+    /* Section Architecture */
+    .section-block {
+      padding-block: var(--space-section);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-block--sheet {
+      background-color: var(--bg-sheet);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+      gap: 1.5rem 3rem;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      align-items: end;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .section-intro {
+      margin: 0;
+      max-width: 36em;
+      color: var(--ink-secondary);
+      font-size: 1.02rem;
+      line-height: 1.8;
+    }
+
+    /* Three Learning Stages Ledger */
+    .stages-list {
+      border-top: 1px solid var(--ink-primary);
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: minmax(9rem, 0.22fr) minmax(0, 0.44fr) minmax(0, 0.34fr);
+      gap: 1.75rem 3rem;
+      padding-block: clamp(2.25rem, 4.5vw, 3.5rem);
+      border-bottom: 1px solid var(--border-hairline);
+      align-items: start;
+    }
+
+    .stage-index {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .stage-step {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .stage-time {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .stage-core-title {
+      margin: 0 0 0.85rem;
+      font-size: 1.375rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+
+    .stage-summary {
+      margin: 0 0 1.25rem;
+      max-width: 32em;
+      color: var(--ink-secondary);
+      line-height: 1.8;
+    }
+
+    .stage-cmd-sample {
+      display: inline-block;
+      max-width: 100%;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-canvas);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+      overflow-x: auto;
+    }
+
+    .stage-outcomes {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stage-outcomes-heading {
+      margin: 0 0 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .stage-outcomes li {
+      position: relative;
+      padding-block: 0.55rem;
+      padding-left: 1.15rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .stage-outcomes li:last-child {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .stage-outcomes li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.1rem;
+      width: 0.42rem;
+      height: 1px;
+      background-color: var(--accent);
+    }
+
+    /* FAQ Split Section */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+      gap: 2.5rem 3.5rem;
+      align-items: start;
+    }
+
+    .faq-aside-title {
+      margin: 0 0 1rem;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .faq-aside-desc {
+      margin: 0 0 1.75rem;
+      max-width: 24em;
+      color: var(--ink-secondary);
+      line-height: 1.8;
+    }
+
+    .faq-note-box {
+      padding: 1.15rem 1.25rem;
+      border-left: 2px solid var(--accent);
+      background-color: var(--bg-sheet);
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--ink-primary);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: 1.075rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      transition: color 150ms ease;
+    }
+
+    .faq-trigger:hover {
+      color: var(--accent);
+    }
+
+    .faq-icon {
+      flex-shrink: 0;
+      position: relative;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-top: 0.25rem;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background-color: currentColor;
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .faq-icon::after {
+      transform: rotate(90deg);
+    }
+
+    .faq-trigger[aria-expanded="true"] .faq-icon::after {
+      transform: rotate(0deg);
+      opacity: 0;
+    }
+
+    .faq-panel {
+      padding-bottom: 1.6rem;
+    }
+
+    .faq-panel[hidden] {
+      display: none;
+    }
+
+    .faq-panel p {
+      margin: 0;
+      max-width: 38em;
+      color: var(--ink-secondary);
+      line-height: 1.82;
+      font-size: 0.97rem;
+    }
+
+    /* Closing Registration Strip */
+    .closing-band {
+      padding-block: clamp(4rem, 8vw, 6.5rem);
+      background-color: var(--bg-sheet);
+    }
+
+    .closing-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .closing-title {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .closing-desc {
+      margin: 0;
+      max-width: 34em;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 2rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* Registration Dialog */
+    dialog.enroll-dialog {
+      width: min(100% - 2rem, 30rem);
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-sheet);
+      color: var(--ink-primary);
+    }
+
+    dialog.enroll-dialog::backdrop {
+      background-color: rgba(18, 25, 38, 0.55);
+    }
+
+    .dialog-inner {
+      padding: 1.75rem;
+    }
+
+    .dialog-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .dialog-close {
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    .dialog-close:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .form-field {
+      margin-bottom: 1rem;
+    }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-sheet);
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .dialog-result {
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--ink-primary);
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .section-header,
+      .stage-row,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-row {
+        gap: 1.25rem;
+      }
+
+      .stage-index {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .facts-ledger {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      .specimen-body {
+        min-height: 20rem;
+        padding: 1.1rem;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span>終端機 AI 開發入門工作坊</span>
+      </a>
+      <nav class="nav-links" aria-label="頁面導覽">
+        <a href="#stages">三個學習階段</a>
+        <a href="#faq">常見問題</a>
+      </nav>
+      <button type="button" class="nav-cta" data-open-enroll>報名工作坊</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <h1 id="hero-heading" class="hero-title">終端機 AI 開發入門工作坊</h1>
+          <p class="hero-lead">
+            把 AI 從網頁對話框帶進真實的本機專案資料夾。六小時帶你建立指令列工作環境、看懂代理工具如何讀寫檔案並通過人工審核，最後將反覆的除錯與重構收斂成穩定流程。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-open-enroll>報名下一梯次</button>
+            <a class="btn-secondary" href="#stages">瀏覽三個學習階段</a>
+          </div>
+          <dl class="facts-ledger">
+            <div class="fact-item">
+              <dt>下一梯次</dt>
+              <dd>2026/01/17（六）09:30 – 16:30</dd>
+            </div>
+            <div class="fact-item">
+              <dt>授課形式</dt>
+              <dd>台北實體與線上同步</dd>
+            </div>
+            <div class="fact-item">
+              <dt>先備門檻</dt>
+              <dd>會開檔案總管即可參加</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Bold Focal Element: Interactive Terminal Specimen -->
+        <aside class="specimen-wrap" aria-label="終端機實作預覽">
+          <div class="specimen-header">
+            <div class="specimen-tabs" role="tablist" aria-label="切換課程示範階段">
+              <button type="button" class="specimen-tab" role="tab" aria-selected="true" data-stage="setup">環境建立</button>
+              <button type="button" class="specimen-tab" role="tab" aria-selected="false" data-stage="collab">檔案協作</button>
+              <button type="button" class="specimen-tab" role="tab" aria-selected="false" data-stage="workflow">指令自動化</button>
+            </div>
+            <button type="button" class="specimen-run" id="replay-specimen">重新執行</button>
+          </div>
+          <div class="specimen-body" aria-live="polite">
+            <div class="term-path" id="term-path">~/workspace/my-first-cli</div>
+            <div class="term-cmd-line">
+              <span class="term-prompt">$</span>
+              <span id="term-command">ai-cli init --safe-mode</span>
+            </div>
+            <pre class="term-output" id="term-output"></pre>
+          </div>
+          <div class="specimen-footer">
+            <span id="term-caption">第一階段示範：確認權限邊界與沙盒保護</span>
+            <span>點擊上方分頁切換階段</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Three Learning Stages -->
+    <section id="stages" class="section-block section-block--sheet" aria-labelledby="stages-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="stages-heading" class="section-title">三個學習階段</h2>
+          <p class="section-intro">
+            不背誦冷門參數，也不從抽象理論開始。課程依序拆解為三個兩小時的實作單元，每個階段結束時，你的電腦上都會留下一個可運作的成果。
+          </p>
+        </div>
+
+        <div class="stages-list">
+          <article class="stage-row">
+            <div class="stage-index">
+              <span class="stage-step">第一階段</span>
+              <span class="stage-time">09:30 – 11:30</span>
+            </div>
+            <div>
+              <h3 class="stage-core-title">跨過黑視窗門檻：建立乾淨的工作目錄與安全邊界</h3>
+              <p class="stage-summary">
+                認識路徑移動、環境變數與管線輸出，理解為什麼終端機能比圖形介面更精準地提供專案上下文，並設定「唯讀與逐筆核准」的防護原則。
+              </p>
+              <code class="stage-cmd-sample">$ pwd &amp;&amp; ls -la &amp;&amp; ai-cli doctor</code>
+            </div>
+            <div>
+              <p class="stage-outcomes-heading">這個階段你會帶走</p>
+              <ul class="stage-outcomes">
+                <li>五個每天最常使用的目錄與檢視指令</li>
+                <li>將終端機提示字元設定為顯示當前 Git 分支</li>
+                <li>建立 API 金鑰與本機資料夾權限的安全隔離</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="stage-row">
+            <div class="stage-index">
+              <span class="stage-step">第二階段</span>
+              <span class="stage-time">12:30 – 14:30</span>
+            </div>
+            <div>
+              <h3 class="stage-core-title">讓 AI 讀懂專案並修改檔案：Diff 審核與測試驗證</h3>
+              <p class="stage-summary">
+                不再把程式碼貼進瀏覽器視窗來回複製。實際練習指派任務給終端機 AI 代理，讀懂它提出的檔案變更差異，並在確認無誤後才寫入磁碟。
+              </p>
+              <code class="stage-cmd-sample">$ ai-cli "幫 src/parser.py 補上空值檢查並跑測試"</code>
+            </div>
+            <div>
+              <p class="stage-outcomes-heading">這個階段你會帶走</p>
+              <ul class="stage-outcomes">
+                <li>精準描述檔案路徑、預期行為與限制條件的指令寫法</li>
+                <li>快速閱讀 Unified Diff 變更並駁回多餘改動</li>
+                <li>搭配 Git 暫存區隨時回退任何不滿意的修改</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="stage-row">
+            <div class="stage-index">
+              <span class="stage-step">第三階段</span>
+              <span class="stage-time">14:45 – 16:30</span>
+            </div>
+            <div>
+              <h3 class="stage-core-title">把重複操作變成習慣：自訂規範檔與自動化腳本</h3>
+              <p class="stage-summary">
+                將團隊風格寫進專案根目錄的規範說明檔，讓每次啟動都自動套用相同標準；最後把常見的紀錄整理、測試修復串接成一鍵可執行的工作流。
+              </p>
+              <code class="stage-cmd-sample">$ git diff --staged | ai-cli review --rules .ai-rules.md</code>
+            </div>
+            <div>
+              <p class="stage-outcomes-heading">這個階段你會帶走</p>
+              <ul class="stage-outcomes">
+                <li>撰寫一份專案級別的 AI 協作規範檔</li>
+                <li>利用管線把錯誤日誌直接交給模型定位原因</li>
+                <li>一套可直接帶回日常專案使用的指令備忘與範本</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section-block" aria-labelledby="faq-heading">
+      <div class="container faq-grid">
+        <div>
+          <h2 id="faq-heading" class="faq-aside-title">常見問題</h2>
+          <p class="faq-aside-desc">
+            我們把前幾梯次學員在報名前最常確認的環境、安全與學習節奏疑問整理在這裡。
+          </p>
+          <div class="faq-note-box">
+            小班制上限 24 人，現場配置兩位助教協助排除 Windows PowerShell 與 macOS zsh 環境差異，確保不會在第一步就卡住。
+          </div>
+        </div>
+
+        <div class="faq-list" id="faq-accordion">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-a1" id="faq-q1">
+              <span>平常只用圖形介面與網頁版對話工具，完全沒用過終端機也能跟上嗎？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a1" role="region" aria-labelledby="faq-q1">
+              <p>
+                可以。這堂課正是為「已經在用網頁版 AI 寫程式或整理文件，想更進一步減少複製貼上」的開發者與學習者設計。上午第一階段會從打開終端機與辨識目前所在資料夾開始，不需要事先背任何指令。
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+              <span>讓 AI 在終端機操作檔案或執行指令，會不會誤刪我電腦裡的重要資料？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden>
+              <p>
+                課程全程在獨立的練習資料夾進行，並從一開始就啟用「修改前顯示差異、執行系統指令前必須人工按下確認」的安全設定。你會實際練習怎麼看懂即將發生的改動，以及如何用 Git 立即復原。
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+              <span>上課前需要準備哪種作業系統的電腦？需要自己購買 API 額度嗎？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden>
+              <p>
+                macOS、Windows 11（PowerShell 或 WSL）或 Linux 筆電皆可參加，開課前三天會寄出十分鐘即可完成的預檢清單。課程當天會提供專用練習用 API 金鑰，課後再依個人需求決定是否接上自己的帳號。
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
+              <span>學到的操作方式會不會綁定單一廠商的模型或工具？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden>
+              <p>
+                不會。課程聚焦在終端機 AI 協作的共通機制：標準輸入輸出管線、檔案差異審查、專案規範文件與任務拆解方式。無論你未來使用 Claude Code、Gemini CLI、Codex CLI 或開源本地模型工具，這套工作方法都能直接沿用。
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">
+              <span>如果我在實作時因為權限或網路設定失敗怎麼辦？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden>
+              <p>
+                實體場地備有兩位熟悉跨平台終端機環境的助教即時協助；線上同步學員則可使用課堂專屬的螢幕分享除錯頻道，並且在課前預檢時就會先幫大家排除公司防火牆或路徑編碼問題。
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-a6" id="faq-q6">
+              <span>課後會提供練習專案範本、指令備忘錄或錄影回放嗎？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden>
+              <p>
+                會。所有學員皆可獲得當日實作倉庫的完整範例、可編輯的專案規範檔範本、精簡一頁式常用指令備忘錄，以及 90 天內的課程全程錄影回放權限。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing Band -->
+    <section class="closing-band" aria-labelledby="closing-heading">
+      <div class="container closing-grid">
+        <div>
+          <h2 id="closing-heading" class="closing-title">準備好在終端機建立你的第一個 AI 工作流了嗎？</h2>
+          <p class="closing-desc">下一梯次名額剩餘 6 位，完成報名後將於 24 小時內寄送課前環境預檢指南。</p>
+        </div>
+        <button type="button" class="btn-primary" data-open-enroll>報名下一梯次</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>終端機 AI 開發入門工作坊</span>
+      <span>課程諮詢：workshop@example.tw</span>
+    </div>
+  </footer>
+
+  <!-- Enrollment Dialog -->
+  <dialog class="enroll-dialog" id="enroll-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-top">
+        <h2 id="dialog-title" class="dialog-title">報名下一梯次工作坊</h2>
+        <button type="button" class="dialog-close" id="dialog-close" aria-label="關閉報名視窗">關閉</button>
+      </div>
+      <form id="enroll-form">
+        <div class="form-field">
+          <label for="enroll-name">你的稱呼</label>
+          <input id="enroll-name" name="name" type="text" required placeholder="例如：林子軒">
+        </div>
+        <div class="form-field">
+          <label for="enroll-email">接收課前指南的電子信箱</label>
+          <input id="enroll-email" name="email" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-field">
+          <label for="enroll-mode">參加形式</label>
+          <select id="enroll-mode" name="mode">
+            <option value="台北實體工作坊（含助教現場協助）">台北實體工作坊（含助教現場協助）</option>
+            <option value="線上同步參與（含專屬除錯頻道）">線上同步參與（含專屬除錯頻道）</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="dialog-cancel">取消</button>
+          <button type="submit" class="btn-primary">送出報名申請</button>
+        </div>
+      </form>
+      <div id="enroll-result" class="dialog-result" hidden></div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const stages = {
+        setup: {
+          path: "~/workspace/my-first-cli",
+          command: "ai-cli init --safe-mode",
+          caption: "第一階段示範：確認權限邊界與沙盒保護",
+          lines: [
+            { text: "[檢查] 偵測目前工作目錄與 Git 狀態...", cls: "term-note" },
+            { text: "  工作目錄: /Users/alex/workspace/my-first-cli", cls: "" },
+            { text: "  保護模式: 寫入檔案與執行指令前需人工確認", cls: "term-ok" },
+            { text: "[檢查] 讀取 .env.local 憑證狀態", cls: "term-note" },
+            { text: "  API 金鑰已就緒 (僅限目前專案讀取)", cls: "term-ok" },
+            { text: "初始化完成。輸入任務描述即可開始。", cls: "" }
+          ]
+        },
+        collab: {
+          path: "~/workspace/my-first-cli",
+          command: 'ai-cli "幫 src/parser.py 補上空值檢查並跑測試"',
+          caption: "第二階段示範：檢視檔案差異並由開發者核准",
+          lines: [
+            { text: "[分析] 已讀取 src/parser.py 與 tests/test_parser.py", cls: "term-note" },
+            { text: "[提案] 建議修改 src/parser.py：", cls: "term-warn" },
+            { text: "-   return raw.strip().split(',')", cls: "term-diff-del" },
+            { text: "+   if not raw: return []", cls: "term-diff-add" },
+            { text: "+   return raw.strip().split(',')", cls: "term-diff-add" },
+            { text: "允許套用變更並執行 pytest？ [y/N] y", cls: "term-warn" },
+            { text: "✓ 4 passed in 0.14s", cls: "term-ok" }
+          ]
+        },
+        workflow: {
+          path: "~/workspace/my-first-cli",
+          command: "git diff --staged | ai-cli review --rules .ai-rules.md",
+          caption: "第三階段示範：用標準管線與規範檔建立可重複流程",
+          lines: [
+            { text: "[規範] 已載入 .ai-rules.md (繁體中文註解 / 禁寫硬編碼密鑰)", cls: "term-note" },
+            { text: "[審查] 掃描 2 個已暫存檔案 (48 行變更)...", cls: "term-note" },
+            { text: "  1. src/config.py:14 — 偵測到預設測試 token，建議改讀環境變數", cls: "term-warn" },
+            { text: "  2. src/parser.py — 邊界處理與錯誤訊息皆符合專案規範", cls: "term-ok" },
+            { text: "摘要已輸出，未修改任何工作區檔案。", cls: "" }
+          ]
+        }
+      };
+
+      const termPath = document.getElementById("term-path");
+      const termCommand = document.getElementById("term-command");
+      const termOutput = document.getElementById("term-output");
+      const termCaption = document.getElementById("term-caption");
+      const tabs = document.querySelectorAll(".specimen-tab");
+      const replayBtn = document.getElementById("replay-specimen");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let activeStage = "setup";
+      let timerIds = [];
+
+      function clearTimers() {
+        timerIds.forEach(function (id) {
+          window.clearTimeout(id);
+        });
+        timerIds = [];
+      }
+
+      function renderStage(key) {
+        clearTimers();
+        activeStage = key;
+        const data = stages[key];
+
+        tabs.forEach(function (tab) {
+          tab.setAttribute("aria-selected", String(tab.dataset.stage === key));
+        });
+
+        termPath.textContent = data.path;
+        termCommand.textContent = data.command;
+        termCaption.textContent = data.caption;
+        termOutput.innerHTML = "";
+
+        if (prefersReducedMotion) {
+          data.lines.forEach(function (line) {
+            const span = document.createElement("span");
+            span.className = "term-line " + line.cls;
+            span.textContent = line.text;
+            termOutput.appendChild(span);
+          });
+          return;
+        }
+
+        data.lines.forEach(function (line, index) {
+          const timerId = window.setTimeout(function () {
+            const span = document.createElement("span");
+            span.className = "term-line " + line.cls;
+            span.textContent = line.text;
+            termOutput.appendChild(span);
+          }, index * 130);
+          timerIds.push(timerId);
+        });
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          renderStage(tab.dataset.stage);
+        });
+      });
+
+      replayBtn.addEventListener("click", function () {
+        renderStage(activeStage);
+      });
+
+      renderStage("setup");
+
+      // FAQ Accordion
+      const faqTriggers = document.querySelectorAll(".faq-trigger");
+      faqTriggers.forEach(function (trigger) {
+        trigger.addEventListener("click", function () {
+          const isExpanded = trigger.getAttribute("aria-expanded") === "true";
+          const panelId = trigger.getAttribute("aria-controls");
+          const panel = document.getElementById(panelId);
+          trigger.setAttribute("aria-expanded", String(!isExpanded));
+          panel.hidden = isExpanded;
+        });
+      });
+
+      // Enrollment Dialog
+      const dialog = document.getElementById("enroll-dialog");
+      const openButtons = document.querySelectorAll("[data-open-enroll]");
+      const closeBtn = document.getElementById("dialog-close");
+      const cancelBtn = document.getElementById("dialog-cancel");
+      const enrollForm = document.getElementById("enroll-form");
+      const enrollResult = document.getElementById("enroll-result");
+      let lastTrigger = null;
+
+      function openDialog(triggerEl) {
+        lastTrigger = triggerEl;
+        enrollForm.hidden = false;
+        enrollResult.hidden = true;
+        enrollForm.reset();
+        dialog.showModal();
+      }
+
+      function closeDialog() {
+        dialog.close();
+      }
+
+      dialog.addEventListener("close", function () {
+        if (lastTrigger) {
+          lastTrigger.focus();
+        }
+      });
+
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) {
+          closeDialog();
+        }
+      });
+
+      openButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openDialog(btn);
+        });
+      });
+
+      closeBtn.addEventListener("click", closeDialog);
+      cancelBtn.addEventListener("click", closeDialog);
+
+      enrollForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const formData = new FormData(enrollForm);
+        const name = String(formData.get("name") || "").trim();
+        const email = String(formData.get("email") || "").trim();
+        const mode = String(formData.get("mode") || "");
+
+        enrollForm.hidden = true;
+        enrollResult.textContent =
+          "已收到報名申請：" + name + "（" + mode + "）。課前環境預檢指南將會寄送至 " + email + "。";
+        enrollResult.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>
